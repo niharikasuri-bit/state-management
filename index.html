@@ -58,10 +58,6 @@
   /* Studio wizard (process-flow add wizard): 800px popup, 6px bars 12px apart, title 24px #0B4B66,
      description 16px #707070, divider above the footer */
   .an-modal { width: min(800px, calc(100vw - 32px)); }
-  .an-wizard { margin: 8px 40px 0 0; }
-  .an-bars { display: flex; gap: 12px; }
-  .an-bar { flex: 1; height: 6px; border-radius: 3px; background: #C5C5C5; }
-  .an-bar.is-on { background: #C84C0E; }
   .an-modal section { display: flex; flex-direction: column; gap: 16px; }
   .an-modal section[hidden] { display: none; }
   .an-modal .an-title { font-size: 24px; line-height: 1.3; }
@@ -87,7 +83,6 @@
   @media (prefers-reduced-motion: reduce) { .an-switch, .an-switch::after { transition: none; } }
   @media (forced-colors: active) { .an-switch { appearance: auto; -webkit-appearance: auto; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  @media (forced-colors: active) { .an-bar { forced-color-adjust: none; background: GrayText; } .an-bar.is-on { background: Highlight; } }
   .an-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 0 24px 24px; }
   .an-btn { height: 40px; padding: 0 24px; border-radius: 4px; font-size: 16px; font-weight: 700; }
   .an-btn-secondary { background: #fff; color: #C84C0E; border: 1px solid #C84C0E; }
@@ -204,11 +199,6 @@
         <button type="button" class="an-close" data-close aria-label="Close">
           <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <!-- Wizard progress, Studio style: bars only across the top; the step is read out as text -->
-        <div class="an-wizard" id="analytics-stepper">
-          <span class="sr-only" id="analytics-step-text" aria-live="polite">Step 1 of 2</span>
-          <span class="an-bars" aria-hidden="true"><span class="an-bar is-on"></span><span class="an-bar"></span></span>
-        </div>
         <section id="analytics-step-1">
           <div class="an-head">
             <h2 class="an-title" id="analytics-title">Enable Analytics</h2>
@@ -218,19 +208,10 @@
             <legend>What to track</legend>
           </fieldset>
         </section>
-        <section id="analytics-step-2" hidden>
-          <div class="an-head">
-            <h2 class="an-title" id="analytics-flows-title">Choose Flows</h2>
-            <p class="an-desc" id="analytics-flows-desc">Choose the flows to track. All screens in a chosen flow are included.</p>
-          </div>
-          <fieldset class="an-list" id="analytics-list" aria-labelledby="analytics-flows-title" aria-describedby="analytics-flows-desc">
-            <legend>Flows</legend>
-          </fieldset>
-        </section>
       </div>
       <div class="an-foot">
         <button type="button" class="an-btn an-btn-secondary" id="analytics-secondary">Cancel</button>
-        <button type="submit" class="an-btn an-btn-primary" id="analytics-primary">Next</button>
+        <button type="submit" class="an-btn an-btn-primary" id="analytics-primary">Save</button>
       </div>
     </form>
   </dialog>
@@ -238,7 +219,7 @@
   <!-- Toast -->
   <div id="toast" class="fixed z-[60] bottom-20 right-6 bg-gray-900 text-white text-sm px-4 py-2 rounded-md shadow-lg opacity-0 translate-y-2 transition-all"></div>
 
-  <script src="assets/js/data.js?v=228"></script>
-  <script src="assets/js/app.js?v=228"></script>
+  <script src="assets/js/data.js?v=229"></script>
+  <script src="assets/js/app.js?v=229"></script>
 </body>
 </html>
