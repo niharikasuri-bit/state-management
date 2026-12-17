@@ -23,6 +23,78 @@
     max-height: 100%;
     aspect-ratio: 340 / 660;
   }
+
+  /* ---------- Enable Analytics popup (same look as Studio's Add Activation State popup) ---------- */
+  .an-modal { position: fixed; inset: 0; margin: auto; border: 0; border-radius: 12px; padding: 0;
+              width: min(550px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+              box-shadow: 0 12px 40px rgba(0,0,0,.18); color: #363636; background: #fff; }
+  .an-modal::backdrop { background: rgba(20,20,20,.45); }
+  .an-modal[open] { display: flex; flex-direction: column; }
+  .an-modal > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .an-body { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; min-height: 0; }
+  .an-head { padding-right: 32px; }
+  .an-title { font-size: 32px; line-height: 1.14; font-weight: 700; color: #0B4B66; }
+  .an-desc { margin-top: 8px; font-size: 14px; line-height: 1.37; color: #707070; }
+  .an-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 4px;
+              background: none; color: #363636; display: grid; place-items: center; }
+  .an-close:focus-visible, .an-btn:focus-visible, .an-row input:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #C84C0E; }
+  .an-list { margin: 0; padding: 4px 0; border: 1px solid #D6D5D4; border-radius: 4px; max-height: 340px; overflow-y: auto; }
+  .an-list legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .an-row { display: flex; align-items: center; gap: 16px; min-height: 32px; padding: 0 12px; cursor: pointer;
+            font-size: 14px; line-height: 1.37; color: #363636; }
+  .an-row:hover { background: #FAFAFA; }
+  .an-row input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0;
+                  border: 2px solid #505A5F; border-radius: 3px; background: #fff center / 14px 14px no-repeat; cursor: pointer; }
+  .an-row input:checked { border-color: #C84C0E;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C84C0E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+  /* Screens under a flow: follow the flow, shown in the disabled (greyed) form */
+  .an-sub { padding-left: 48px; cursor: default; color: #707070; }
+  .an-sub:hover { background: none; }
+  .an-sub input { border-color: #B1B4B6; background-color: #F2F2F2; cursor: default; }
+  .an-sub input:checked { border-color: #B1B4B6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23949494' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+  .an-flow + .an-flow { border-top: 1px solid #E5E5E5; padding-top: 4px; margin-top: 4px; }
+  .an-row.an-top { font-weight: 700; }
+  /* Studio wizard (process-flow add wizard): 800px popup, 6px bars 12px apart, title 24px #0B4B66,
+     description 16px #707070, divider above the footer */
+  .an-modal { width: min(800px, calc(100vw - 32px)); }
+  .an-wizard { margin: 8px 40px 0 0; }
+  .an-bars { display: flex; gap: 12px; }
+  .an-bar { flex: 1; height: 6px; border-radius: 3px; background: #C5C5C5; }
+  .an-bar.is-on { background: #C84C0E; }
+  .an-modal section { display: flex; flex-direction: column; gap: 16px; }
+  .an-modal section[hidden] { display: none; }
+  .an-modal .an-title { font-size: 24px; line-height: 1.3; }
+  .an-modal .an-desc { margin-top: 4px; font-size: 16px; line-height: 1.5; }
+  .an-modal .an-body { gap: 16px; padding-bottom: 20px; }
+  .an-modal .an-list { max-height: none; }
+  .an-modal .an-foot { border-top: 1px solid #D6D5D4; padding: 16px 24px; }
+  /* Switch cards (like "Enable Dynamic QR Code"): grey box, blue bold title, grey description, orange switch */
+  .an-switches { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 12px; }
+  .an-switches legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .an-switch-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px;
+                    background: #FAFAFA; border: 1px solid #D6D5D4; border-radius: 8px; cursor: pointer; }
+  .an-switch-text { display: flex; flex-direction: column; gap: 8px; }
+  .an-switch-title { font-size: 18px; line-height: 1.14; font-weight: 700; color: #0B4B66; }
+  .an-switch-desc { font-size: 16px; line-height: 1.37; color: #707070; }
+  .an-switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 48px; height: 26px; margin: 0;
+               border-radius: 999px; background: #8C8C8C; cursor: pointer; transition: background-color .15s; }
+  .an-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+                      background: #fff; transition: transform .15s; }
+  .an-switch:checked { background: #C84C0E; }
+  .an-switch:checked::after { transform: translateX(22px); }
+  .an-switch:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #C84C0E; }
+  @media (prefers-reduced-motion: reduce) { .an-switch, .an-switch::after { transition: none; } }
+  @media (forced-colors: active) { .an-switch { appearance: auto; -webkit-appearance: auto; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (forced-colors: active) { .an-bar { forced-color-adjust: none; background: GrayText; } .an-bar.is-on { background: Highlight; } }
+  .an-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 0 24px 24px; }
+  .an-btn { height: 40px; padding: 0 24px; border-radius: 4px; font-size: 16px; font-weight: 700; }
+  .an-btn-secondary { background: #fff; color: #C84C0E; border: 1px solid #C84C0E; }
+  .an-btn-secondary:hover { background: #FBEEE8; color: #A33E0B; border-color: #A33E0B; }
+  .an-btn-primary { background: #C84C0E; color: #fff; border: 1px solid #C84C0E; }
+  .an-btn-primary:hover { background: #A63E0B; }
+  @media (forced-colors: active) { .an-row input { appearance: auto; -webkit-appearance: auto; } }
 </style>
 </head>
 <body class="bg-gray-100 text-gray-800 h-screen overflow-hidden flex flex-col">
@@ -108,10 +180,65 @@
     </main>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-20 right-6 bg-gray-900 text-white text-sm px-4 py-2 rounded-md shadow-lg opacity-0 translate-y-2 transition-all"></div>
+  <!-- Mobile app modules: after a campaign is picked, before a module's configuration -->
+  <div id="module-select" class="hidden fixed inset-0 z-[55] bg-[#EEEEEE] flex flex-col">
+    <header class="flex items-center px-4 py-3 bg-gray-500 text-white flex-shrink-0">
+      <span id="module-select-campaign" class="text-base font-semibold"></span>
+    </header>
+    <main class="flex-1 overflow-y-auto px-6 py-6">
+      <h1 class="text-[32px] leading-[1.14] font-bold text-[#0B4B66] mb-8">Mobile app modules</h1>
+      <div id="module-grid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"></div>
+    </main>
+    <footer class="flex items-center px-6 py-3 bg-white border-t border-gray-200 flex-shrink-0">
+      <button type="button" id="modules-go-back" class="an-btn an-btn-secondary flex items-center gap-2 min-w-[200px] justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Go Back
+      </button>
+    </footer>
+  </div>
 
-  <script src="assets/js/data.js?v=219"></script>
-  <script src="assets/js/app.js?v=219"></script>
+  <!-- Enable Analytics: asked before a campaign's configuration opens -->
+  <dialog class="an-modal" id="analytics-dialog" aria-labelledby="analytics-title" aria-describedby="analytics-desc">
+    <form id="analytics-form" novalidate>
+      <div class="an-body">
+        <button type="button" class="an-close" data-close aria-label="Close">
+          <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <!-- Wizard progress, Studio style: bars only across the top; the step is read out as text -->
+        <div class="an-wizard" id="analytics-stepper">
+          <span class="sr-only" id="analytics-step-text" aria-live="polite">Step 1 of 2</span>
+          <span class="an-bars" aria-hidden="true"><span class="an-bar is-on"></span><span class="an-bar"></span></span>
+        </div>
+        <section id="analytics-step-1">
+          <div class="an-head">
+            <h2 class="an-title" id="analytics-title">Enable Analytics</h2>
+            <p class="an-desc" id="analytics-desc"></p>
+          </div>
+          <fieldset class="an-switches" id="analytics-events" aria-labelledby="analytics-title">
+            <legend>What to track</legend>
+          </fieldset>
+        </section>
+        <section id="analytics-step-2" hidden>
+          <div class="an-head">
+            <h2 class="an-title" id="analytics-flows-title">Choose Flows</h2>
+            <p class="an-desc" id="analytics-flows-desc">Choose the flows to track. All screens in a chosen flow are included.</p>
+          </div>
+          <fieldset class="an-list" id="analytics-list" aria-labelledby="analytics-flows-title" aria-describedby="analytics-flows-desc">
+            <legend>Flows</legend>
+          </fieldset>
+        </section>
+      </div>
+      <div class="an-foot">
+        <button type="button" class="an-btn an-btn-secondary" id="analytics-secondary">Cancel</button>
+        <button type="submit" class="an-btn an-btn-primary" id="analytics-primary">Next</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed z-[60] bottom-20 right-6 bg-gray-900 text-white text-sm px-4 py-2 rounded-md shadow-lg opacity-0 translate-y-2 transition-all"></div>
+
+  <script src="assets/js/data.js?v=228"></script>
+  <script src="assets/js/app.js?v=228"></script>
 </body>
 </html>

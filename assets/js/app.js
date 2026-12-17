@@ -1802,6 +1802,16 @@
         body = el.popupId
           ? `<div class="text-xs text-gray-400 bg-[#FAFAFA] border border-gray-200 rounded-md px-3 py-3">This button's label isn't editable here.</div>`
           : inputField("Button label", "text", el.text);
+        // Track button taps: only when this screen's flow was chosen in the
+        // Enable Analytics wizard (Choose Flows step).
+        if ((anCampaign?.analyticsFlows || []).includes(categoryOf(screen.id)?.key)) body += `
+          <div class="border border-gray-200 rounded-md px-3 py-3 mb-3 bg-[#FAFAFA]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-[#191D88]" id="telemetry-label">Track button taps</span>
+              ${toggleButtonHtml({ checked: !!el.telemetry, dataset: { toggle: "telemetry" }, className: "field-toggle" })
+                .replace('role="switch"', 'role="switch" aria-labelledby="telemetry-label"')}
+            </div>
+          </div>`;
         break;
       case "searchbar":
         body = inputField("Placeholder", "placeholder", el.placeholder);
@@ -1889,7 +1899,9 @@
         el[e.target.dataset.field] = e.target.value;
         // A button's card in the Buttons list shows its label, so keep the
         // label in step with the text the admin types.
-        if (el.type === "button" && e.target.dataset.field === "text") el.label = e.target.value;
+        if (el.type === "button" && e.target.dataset.field === "text") {
+          el.label = e.target.value;
+        }
         renderCanvas();
       });
     });
@@ -2237,7 +2249,143 @@
       </button>`).join("");
 
     grid.querySelectorAll("[data-campaign]").forEach((btn) => {
-      btn.addEventListener("click", () => openCampaign(window.DIGIT_CAMPAIGNS[Number(btn.dataset.campaign)]));
+      btn.addEventListener("click", () => openModules(window.DIGIT_CAMPAIGNS[Number(btn.dataset.campaign)], btn));
+    });
+  }
+
+  /* ---------- Mobile app modules ----------
+     Shown after a campaign is picked. The first card is the campaign's own
+     flow (e.g. SMC → Registration & Delivery); its Configure asks about
+     analytics, then opens the configurator. */
+  const OTHER_MODULES = [
+    { name: "Mark Closed Household", desc: "Mark a household that was locked, empty, or could not be reached during the round. Use this list to visit again, so that no eligible child is missed." },
+    { name: "Complaints", desc: "Record problems raised by caregivers or the community during distribution. Examples are concerns about the campaign, missed households, or poor service. This helps the team follow up and fix them on time." },
+    { name: "Inventory", desc: "Keep stock records up to date at each distribution point. Record what you receive, give out, use, and lose. This shows how much of each resource is left across the campaign." },
+    { name: "Stock Reconciliation", desc: "At the end of each day or round, compare the stock you report with the stock you expect. Find any differences and check the records, so stock counts stay correct." },
+    { name: "Stock Reports", desc: "View summary and detailed stock reports by facility, community health worker (CHW), and round. Use them to track use, balances, and losses during the campaign." },
+    { name: "Permission Handler", desc: "Set up the permissions the app needs. Choose whether to allow access to the camera, internet connection, and device location." },
+    { name: "Outside Household Place", desc: "Use this to deliver to beneficiaries in schools, orphanages, camps, and other institutions. Use it where house-to-house delivery does not apply.", disabled: true },
+    { name: "Attendance", desc: "Mark the attendance of field workers and beneficiaries at each distribution site. This gives correct participation numbers for reports.", disabled: true },
+  ];
+  const MAIN_MODULE_DESC = "Register each eligible child and fill in the child's and caregiver's details. During visits, record what was delivered and any follow-up needed.";
+
+  let modCampaign = null, modOpener = null;
+  function moduleCardHtml(m, i) {
+    const off = !!m.disabled;
+    return `
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex flex-col${off ? " opacity-50" : ""}"${off ? ' aria-disabled="true"' : ""}>
+        <h2 class="text-2xl leading-[1.14] font-bold text-center ${off ? "text-[#707070]" : "text-[#0B4B66]"} pb-5 border-b border-[#D6D5D4]">${escapeText(m.name)}</h2>
+        <p class="text-base leading-[1.37] text-[#363636] pt-5 mb-6 flex-1">${escapeText(m.desc)}</p>
+        <button type="button" data-module="${i}"${off ? " disabled" : ""}
+          class="h-8 rounded bg-[#C84C0E] text-white text-base font-bold hover:bg-[#A63E0B] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C84C0E] disabled:cursor-not-allowed">Configure<span class="sr-only"> ${escapeText(m.name)}</span></button>
+      </div>`;
+  }
+  function openModules(c, opener) {
+    modCampaign = c; if (opener) modOpener = opener;
+    const mods = [{ name: c.flow, desc: MAIN_MODULE_DESC, main: true }, ...OTHER_MODULES];
+    document.getElementById("module-select-campaign").textContent = `${c.name} - Mobile Configuration`;
+    const grid = document.getElementById("module-grid");
+    grid.innerHTML = mods.map(moduleCardHtml).join("");
+    grid.querySelectorAll("[data-module]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = mods[Number(btn.dataset.module)];
+        if (m.main) openAnalytics(c, btn);
+        else toast(`${m.name} configuration is not part of this prototype`);
+      });
+    });
+    document.getElementById("module-select").classList.remove("hidden");
+    grid.querySelector("[data-module]").focus();
+  }
+  function initModules() {
+    document.getElementById("modules-go-back").addEventListener("click", () => {
+      document.getElementById("module-select").classList.add("hidden");
+      document.getElementById("campaign-select").classList.remove("hidden");
+      if (modOpener) modOpener.focus();
+    });
+  }
+
+  /* ---------- Enable Analytics popup ----------
+     Shown before a campaign's configuration opens. Only a flow can be
+     chosen; the screens under it follow the flow and are shown greyed out. */
+  const TELEMETRY_DEFAULTS = [
+    { id: "screens", label: "Screens", desc: "Records which screens field workers open." },
+    { id: "navigation", label: "Navigation", desc: "Records how field workers move from one screen to the next." },
+    { id: "backNavigation", label: "Back navigation", desc: "Records when field workers go back to an earlier screen." },
+    { id: "timeOnScreen", label: "Time on screen", desc: "Records how long field workers spend on each screen." },
+  ];
+  let anCampaign = null, anOpener = null, anSaved = false;
+  function openAnalytics(c, opener) {
+    anCampaign = c; anOpener = opener; anSaved = false;
+    const dlg = document.getElementById("analytics-dialog");
+    const list = document.getElementById("analytics-list");
+    const chosen = new Set(c.analyticsFlows || []);
+    document.getElementById("analytics-desc").innerHTML =
+      `These are tracked by default in <q>${escapeText(c.name)} - ${escapeText(c.flow)}</q>. Deselect anything you don’t want to track.`;
+    // Telemetry taken by default once a module is picked; deselect to opt out
+    const events = document.getElementById("analytics-events");
+    const offEvents = new Set(c.analyticsEventsOff || []);
+    events.querySelectorAll(".an-switch-card").forEach((n) => n.remove());
+    // Switch cards: title + description on the left, switch on the right (whole card toggles)
+    TELEMETRY_DEFAULTS.forEach((ev) => events.insertAdjacentHTML("beforeend", `
+      <label class="an-switch-card">
+        <span class="an-switch-text">
+          <span class="an-switch-title" id="an-ev-${ev.id}">${escapeText(ev.label)}</span>
+          <span class="an-switch-desc" id="an-ev-${ev.id}-d">${escapeText(ev.desc)}</span>
+        </span>
+        <input type="checkbox" role="switch" class="an-switch" name="event" value="${ev.id}" aria-labelledby="an-ev-${ev.id}" aria-describedby="an-ev-${ev.id}-d"${offEvents.has(ev.id) ? "" : " checked"}>
+      </label>`));
+    list.querySelectorAll(".an-flow").forEach((n) => n.remove());
+    categoriesFor(c).forEach((cat) => {
+      const on = chosen.has(cat.key);
+      list.insertAdjacentHTML("beforeend", `
+        <div class="an-flow" data-flow="${escapeText(cat.key)}">
+          <label class="an-row an-top"><input type="checkbox" name="flow" value="${escapeText(cat.key)}"${on ? " checked" : ""}> ${escapeText(cat.label)}</label>
+          ${cat.screens.map((s) => `
+            <label class="an-row an-sub"><input type="checkbox" disabled${on ? " checked" : ""}> ${escapeText(s.name)}</label>`).join("")}
+        </div>`);
+    });
+    dlg.showModal();
+    showAnalyticsStep(1);
+  }
+  // Two-step wizard: 1 What to track → 2 Flows to track
+  let anStep = 1;
+  function showAnalyticsStep(n) {
+    anStep = n;
+    document.getElementById("analytics-step-1").hidden = n !== 1;
+    document.getElementById("analytics-step-2").hidden = n !== 2;
+    document.getElementById("analytics-step-text").textContent = `Step ${n} of 2`;
+    document.querySelectorAll("#analytics-stepper .an-bar").forEach((bar, i) => bar.classList.toggle("is-on", i < n));
+    // Each step has its own title, so the popup is named by the step on screen
+    document.getElementById("analytics-dialog").setAttribute("aria-labelledby", n === 1 ? "analytics-title" : "analytics-flows-title");
+    document.getElementById("analytics-dialog").setAttribute("aria-describedby", n === 1 ? "analytics-desc" : "analytics-flows-desc");
+    document.getElementById("analytics-secondary").textContent = n === 1 ? "Cancel" : "Back";
+    document.getElementById("analytics-primary").textContent = n === 1 ? "Next" : "Save";
+    document.querySelector(`#analytics-step-${n} input:not([disabled])`)?.focus();
+  }
+  function initAnalytics() {
+    const dlg = document.getElementById("analytics-dialog");
+    const list = document.getElementById("analytics-list");
+    // A flow's screens are auto-selected with it
+    list.addEventListener("change", (e) => {
+      if (e.target.name !== "flow") return;
+      e.target.closest(".an-flow").querySelectorAll(".an-sub input").forEach((i) => { i.checked = e.target.checked; });
+    });
+    dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+    document.getElementById("analytics-secondary").addEventListener("click", () => {
+      if (anStep === 2) showAnalyticsStep(1); else dlg.close();
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    document.getElementById("analytics-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (anStep === 1) return showAnalyticsStep(2);
+      anCampaign.analyticsFlows = [...list.querySelectorAll('input[name="flow"]:checked')].map((i) => i.value);
+      anCampaign.analyticsEventsOff = [...document.querySelectorAll('#analytics-events input[name="event"]:not(:checked)')].map((i) => i.value);
+      anSaved = true;
+      dlg.close();
+    });
+    dlg.addEventListener("close", () => {
+      if (anSaved) { anSaved = false; document.getElementById("module-select").classList.add("hidden"); openCampaign(anCampaign); toast("Analytics settings saved"); }
+      else if (anOpener) anOpener.focus();
     });
   }
 
@@ -2392,8 +2540,12 @@
     document.getElementById("module-version").textContent = `(AppConfig Version - ${MODULE.version})`;
 
     renderCampaignSelect();
+    initAnalytics();
+    initModules();
+    // "Back To Modules" returns to the campaign's Mobile app modules screen
     document.getElementById("back-to-campaigns").addEventListener("click", () => {
-      document.getElementById("campaign-select").classList.remove("hidden");
+      if (modCampaign) openModules(modCampaign);
+      else document.getElementById("campaign-select").classList.remove("hidden");
     });
 
     document.querySelectorAll(".rail-item").forEach((btn) => {
