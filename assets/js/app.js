@@ -1807,7 +1807,7 @@
           <div class="border border-gray-200 rounded-md px-3 py-3 mb-3 bg-[#FAFAFA]">
             <div class="flex items-center justify-between gap-3">
               <span class="text-sm font-bold text-[#191D88]" id="telemetry-label">Track button taps</span>
-              ${toggleButtonHtml({ checked: !!el.telemetry, dataset: { toggle: "telemetry" }, className: "field-toggle" })
+              ${toggleButtonHtml({ checked: el.telemetry !== false, dataset: { toggle: "telemetry" }, className: "field-toggle" })
                 .replace('role="switch"', 'role="switch" aria-labelledby="telemetry-label"')}
             </div>
           </div>`;
@@ -1907,7 +1907,8 @@
     root.querySelectorAll(".field-toggle").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
-        el[btn.dataset.toggle] = !el[btn.dataset.toggle];
+        // Flip what the switch shows, so on-by-default switches (Track button taps) turn off on first tap
+        el[btn.dataset.toggle] = btn.getAttribute("aria-checked") !== "true";
         renderPropertiesPanel(); // re-render so e.g. the help-text textarea shows/hides
         renderCanvas();
       });
